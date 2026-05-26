@@ -1,0 +1,78 @@
+import { useEffect, useState } from 'react'
+import { Button } from 'animal-island-ui'
+import { supabase, type Post } from '../lib/supabase'
+import PostCard from './PostCard'
+
+const PAGE_SIZE = 9
+
+export default function PostGrid() {
+  const [posts, setPosts] = useState<Post[]>([])
+  const [page, setPage] = useState(1)
+  const [totalCount, setTotalCount] = useState(0)
+  const [loading, setLoading] = useState(false)
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE))
+
+  useEffect(() => {
+    fetchPage(1)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  async function fetchPage(p: number) {
+    setLoading(true)
+    const from = (p - 1) * PAGE_SIZE
+    const to = from + PAGE_SIZE - 1
+
+    const { data, count } = await supabase
+      .from('posts')
+      .select('*', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(from, to)
+
+    if (data) setPosts(data)
+    if (count !== null) setTotalCount(count)
+    setPage(p)
+    setLoading(false)
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-6">
+      {posts.length === 0 && !loading && (
+        <p className="text-center text-[#9a835a] py-20">还没有需求，点击右上角提交吧</p>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {posts.map((post) => (
+          <PostCard key={post.id} post={post} />
+        ))}
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2 mt-8">
+          <Button
+            onClick={() => fetchPage(page - 1)}
+            disabled={page <= 1 || loading}
+          >
+            上一页
+          </Button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+            <Button
+              key={p}
+              type={p === page ? 'primary' : 'default'}
+              onClick={() => fetchPage(p)}
+              disabled={loading}
+            >
+              {p}
+            </Button>
+          ))}
+          <Button
+            onClick={() => fetchPage(page + 1)}
+            disabled={page >= totalPages || loading}
+          >
+            下一页
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
