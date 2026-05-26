@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Button } from 'animal-island-ui'
 import { supabase, type Comment } from '../lib/supabase'
 
 interface CommentSectionProps {
@@ -65,37 +64,40 @@ export default function CommentSection({ postId }: CommentSectionProps) {
 
   return (
     <div>
-      <h3 className="text-lg font-semibold text-[#725d42] mb-4">
+      <h3 className="text-lg font-semibold text-gray-800 mb-4">
         评论 ({comments.length})
       </h3>
 
       <div className="space-y-3 mb-6">
         {comments.length === 0 && (
-          <p className="text-sm text-[#9a835a] py-4">还没有评论，来说点什么吧</p>
+          <p className="text-sm text-gray-400 py-4">还没有评论，来说点什么吧</p>
         )}
         {comments.map((c, i) => (
-          <div key={c.id} className="bg-[#f0ece0] rounded-xl p-4 group">
+          <div key={c.id} className="bg-gray-50 rounded-lg p-4 group">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-mono text-[#19c8b9]">#{i + 1}</span>
+              <span className="text-xs font-mono text-blue-500">#{i + 1}</span>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#9a835a]">{formatTime(c.created_at)}</span>
-                <Button size="small" onClick={() => handleReply(i + 1)}>
+                <span className="text-xs text-gray-400">{formatTime(c.created_at)}</span>
+                <button
+                  onClick={() => handleReply(i + 1)}
+                  className="text-xs px-2 py-0.5 rounded border border-gray-200 text-gray-500 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-300 transition"
+                >
                   回复
-                </Button>
+                </button>
               </div>
             </div>
-            <p className="text-sm text-[#725d42] whitespace-pre-wrap">{c.content}</p>
+            <p className="text-sm text-gray-600 whitespace-pre-wrap">{c.content}</p>
           </div>
         ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white/60 border border-[#e5dfd0] rounded-xl p-4 space-y-3">
+      <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
         {replyFloor && (
-          <div className="flex items-center justify-between bg-[#19c8b9]/10 text-[#19c8b9] text-xs px-3 py-1.5 rounded-lg">
+          <div className="flex items-center justify-between bg-blue-50 text-blue-600 text-xs px-3 py-1.5 rounded-lg">
             <span>回复 #{replyFloor}</span>
-            <Button type="text" size="small" onClick={handleCancelReply}>
+            <button type="button" onClick={handleCancelReply} className="hover:text-blue-800 transition">
               取消
-            </Button>
+            </button>
           </div>
         )}
         <textarea
@@ -103,11 +105,15 @@ export default function CommentSection({ postId }: CommentSectionProps) {
           rows={2}
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className="w-full px-3 py-2 bg-[#f8f8f0] border-2 border-[#e5dfd0] rounded-xl text-sm text-[#725d42] resize-none focus:outline-none focus:border-[#19c8b9] transition"
+          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-400 transition"
         />
-        <Button type="primary" htmlType="submit" loading={loading} block>
-          发表评论
-        </Button>
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 active:bg-blue-800 disabled:opacity-50 shadow-md transition text-sm font-semibold"
+        >
+          {loading ? '发送中...' : '发表评论'}
+        </button>
       </form>
     </div>
   )

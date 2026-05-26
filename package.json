@@ -12,7 +12,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.106.2",
     "@tailwindcss/vite": "^4.3.0",
-    "animal-island-ui": "^0.9.4",
+    "animal-island-ui": "file:../animal-island-ui-main",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-router-dom": "^7.15.1",

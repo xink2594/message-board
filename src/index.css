@@ -1,8 +1,1 @@
 @import "tailwindcss";
-@import '@fontsource/nunito';
-@import '@fontsource/noto-sans-sc';
-
-body {
-  background-color: #f8f8f0;
-  font-family: 'Nunito', 'Noto Sans SC', sans-serif;
-}
